@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+
+        header {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .btn-group {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #27ae60;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background-color: #2ecc71;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .form-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>🎓 Student Management System</header>
+
+<div class="container">
+
+    <div class="form-box">
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="text" id="course" placeholder="Enter Course">
+    </div>
+
+    <div class="btn-group">
+        <button onclick="addStudent()">➕ Add Student</button>
+        <button onclick="updateStudent()">✏️ Update Student</button>
+        <button onclick="getStudents()">📄 Load Students</button>
+    </div>
+
+    <table id="studentTable">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Course</th>
+            <th>Action</th>
+        </tr>
+    </table>
+
+</div>
+
+<script>
+
+    let selectedId = null;
+
+    function addStudent() {
+        let name = document.getElementById("name").value;
+        let course = document.getElementById("course").value;
+
+        fetch("http://localhost:8080/students", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, course })
+        })
+        .then(() => {
+            alert("Student Added!");
+            getStudents();
+        });
+    }
+
+    function getStudents() {
+        fetch("http://localhost:8080/students")
+        .then(res => res.json())
+        .then(data => {
+            let table = document.getElementById("studentTable");
+
+            table.innerHTML = `
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Action</th>
+                </tr>
+            `;
+
+            data.forEach(s => {
+                table.innerHTML += `
+                    <tr onclick="selectStudent(${s.id}, '${s.name}', '${s.course}')">
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.course}</td>
+                        <td>
+                            <button onclick="deleteStudent(${s.id}); event.stopPropagation();">❌ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    function selectStudent(id, name, course) {
+        selectedId = id;
+        document.getElementById("name").value = name;
+        document.getElementById("course").value = course;
+    }
+
+    function updateStudent() {
+        if (!selectedId) {
+            alert("Select a student first!");
+            return;
+        }
+
+        let name = document.getElementById("name").value;
+        let course = document.getElementById("course").value;
+
+        fetch(`http://localhost:8080/students/${selectedId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, course })
+        })
+        .then(() => {
+            alert("Updated!");
+            getStudents();
+        });
+    }
+
+    function deleteStudent(id) {
+        fetch(`http://localhost:8080/students/${id}`, {
+            method: "DELETE"
+        })
+        .then(() => {
+            alert("Deleted!");
+            getStudents();
+        });
+    }
+
+</script>
+
+</body>
+</html>
